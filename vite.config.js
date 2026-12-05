@@ -1,9 +1,22 @@
 import react from '@vitejs/plugin-react'
 import { defineConfig } from 'vite'
 
+// Dev only: mirror Vercel cleanUrls so /terms-conditions serves public/terms-conditions.html
+const STATIC_PAGES = ['/about-us', '/privacy-policy', '/terms-conditions']
+const cleanUrlsDev = {
+  name: 'clean-urls-dev',
+  configureServer(server) {
+    server.middlewares.use((req, _res, next) => {
+      const path = (req.url || '').split('?')[0].replace(/\/$/, '')
+      if (STATIC_PAGES.includes(path)) req.url = `${path}.html`
+      next()
+    })
+  },
+}
+
 // https://vite.dev/config/
 export default defineConfig({
-  plugins: [react()],
+  plugins: [react(), cleanUrlsDev],
   build: {
     emptyOutDir: true,
     chunkSizeWarningLimit: 900,
