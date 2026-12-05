@@ -2,39 +2,9 @@ import React, { useState, useEffect, useRef } from 'react';
 import Canvas3D from './components/Canvas3D';
 import Typewriter from './components/Typewriter';
 import DownloadModal from './components/DownloadModal';
-import InfoModal from './components/InfoModal';
 import './App.css';
 
-export const TAB_ROUTES = {
-  about: {
-    path: '/about-us',
-    title: 'ARROWS — About Appstick.',
-    aliases: ['/about-us', '/about', '#about-us', '#about']
-  },
-  privacy: {
-    path: '/privacy-policy',
-    title: 'ARROWS — Privacy Policy | Appstick',
-    aliases: ['/privacy-policy', '/privacy', '#privacy-policy', '#privacy']
-  },
-  terms: {
-    path: '/terms-conditions',
-    title: 'ARROWS — Terms & Conditions | Appstick',
-    aliases: ['/terms-conditions', '/terms', '#terms-conditions', '#terms']
-  }
-};
-
-export const getTabFromLocation = () => {
-  if (typeof window === 'undefined') return null;
-  const path = window.location.pathname.toLowerCase().replace(/\/$/, '') || '/';
-  const hash = window.location.hash.toLowerCase();
-
-  for (const [tabKey, config] of Object.entries(TAB_ROUTES)) {
-    if (config.aliases.includes(path) || config.aliases.includes(hash)) {
-      return tabKey;
-    }
-  }
-  return null;
-};
+const YEAR = new Date().getFullYear();
 
 export default function App() {
   const [soundEnabled, setSoundEnabled] = useState(false);
@@ -44,35 +14,9 @@ export default function App() {
   const [scrollProgress, setScrollProgress] = useState(0);
   const [sceneIndex, setSceneIndex] = useState('01');
   const [downloadOpen, setDownloadOpen] = useState(false);
-  const [infoOpen, setInfoOpen] = useState(false);
-  const [infoTab, setInfoTab] = useState('about');
 
   const audioCtxRef = useRef(null);
   const cursorRef = useRef(null);
-
-  // Synchronize modal state with URL on initial load, refresh, and popstate
-  useEffect(() => {
-    const handleUrlChange = () => {
-      const tab = getTabFromLocation();
-      if (tab) {
-        setInfoTab(tab);
-        setInfoOpen(true);
-        document.title = TAB_ROUTES[tab].title;
-      } else {
-        setInfoOpen(false);
-        document.title = 'ARROWS — Puzzle Escape';
-      }
-    };
-
-    handleUrlChange();
-    window.addEventListener('popstate', handleUrlChange);
-    window.addEventListener('hashchange', handleUrlChange);
-
-    return () => {
-      window.removeEventListener('popstate', handleUrlChange);
-      window.removeEventListener('hashchange', handleUrlChange);
-    };
-  }, []);
 
   // Play minimal procedural Web Audio tone
   const playTone = (freq, duration = 0.15, vol = 0.035) => {
@@ -189,42 +133,12 @@ export default function App() {
     setDownloadOpen(true);
   };
 
-  const openInfo = (tab = 'about', updateHistory = true) => {
-    playTone(540, 0.12, 0.035);
-    setInfoTab(tab);
-    setInfoOpen(true);
-    const route = TAB_ROUTES[tab];
-    if (route) {
-      document.title = route.title;
-      if (updateHistory && window.location.pathname !== route.path) {
-        window.history.pushState({ modal: tab }, '', route.path);
-      }
-    }
-  };
-
-  const closeInfo = (updateHistory = true) => {
-    setInfoOpen(false);
-    document.title = 'ARROWS — Puzzle Escape';
-    if (updateHistory && getTabFromLocation()) {
-      window.history.pushState(null, '', '/');
-    }
-  };
-
   return (
     <div className="app-root">
       {/* Download Modal Dialog */}
       <DownloadModal
         isOpen={downloadOpen}
         onClose={() => setDownloadOpen(false)}
-        onTone={playTone}
-      />
-
-      {/* Info & Legal Modal Dialog (About Us, Privacy Policy, Terms) */}
-      <InfoModal
-        isOpen={infoOpen}
-        initialTab={infoTab}
-        onTabChange={(tab) => openInfo(tab, true)}
-        onClose={() => closeInfo(true)}
         onTone={playTone}
       />
 
@@ -247,15 +161,15 @@ export default function App() {
             <i /> INTERACTIVE PUZZLE / 01
           </div>
           <div className="rail-nav-links">
-            <button className="rail-link-btn" onClick={() => openInfo('about')}>
+            <a className="rail-link-btn" href="/about-us">
               About Us
-            </button>
-            <button className="rail-link-btn" onClick={() => openInfo('privacy')}>
+            </a>
+            <a className="rail-link-btn" href="/privacy-policy">
               Privacy Policy
-            </button>
-            <button className="rail-link-btn" onClick={() => openInfo('terms')}>
+            </a>
+            <a className="rail-link-btn" href="/terms-conditions">
               Terms & Conditions
-            </button>
+            </a>
           </div>
           <button
             className="sound"
@@ -379,18 +293,18 @@ export default function App() {
         {/* Footer Legal Bar */}
         <footer className="footer-legal-bar">
           <div className="footer-copy-text">
-            © {new Date().getFullYear()} <strong> Appstick.</strong> • All rights reserved. Crafting next-gen interactive digital experiences.
+            © {YEAR} <strong> Appstick.</strong> • All rights reserved. Crafting next-gen interactive digital experiences.
           </div>
           <div className="footer-legal-buttons">
-            <button className="footer-legal-btn" onClick={() => openInfo('about')}>
+            <a className="footer-legal-btn" href="/about-us">
               About Appstick
-            </button>
-            <button className="footer-legal-btn" onClick={() => openInfo('privacy')}>
+            </a>
+            <a className="footer-legal-btn" href="/privacy-policy">
               Privacy Policy
-            </button>
-            <button className="footer-legal-btn" onClick={() => openInfo('terms')}>
+            </a>
+            <a className="footer-legal-btn" href="/terms-conditions">
               Terms & Conditions
-            </button>
+            </a>
           </div>
         </footer>
       </main>
